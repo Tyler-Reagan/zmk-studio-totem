@@ -4,7 +4,8 @@ Personal ZMK firmware for the [TOTEM](https://github.com/GEIGEIGEIST/TOTEM) — 
 
 **This repo is for the no-dongle setup**: the left half connects directly to your computer via USB and acts as the BLE central. Use this when you want a simple two-piece wireless keyboard with ZMK Studio support.
 
-> **Using a dongle?** See [zmk-dongle-screen](https://github.com/Tyler-Reagan/zmk-dongle-screen) — a separate repo for the three-piece dongle setup (left + right as BLE peripherals, XIAO dongle as USB central with status display).
+> [!TIP]
+> Using a dongle? See [zmk-dongle-screen](https://github.com/Tyler-Reagan/zmk-dongle-screen) — the three-piece setup with a dedicated USB dongle and status display.
 
 ---
 
@@ -13,8 +14,8 @@ Personal ZMK firmware for the [TOTEM](https://github.com/GEIGEIGEIST/TOTEM) — 
 ```
 config/
   totem.keymap          ← keymap (edit this)
-  totem_left.conf       ← left half config (bootloader support)
-  totem_right.conf      ← right half config (bootloader support)
+  totem_left.conf       ← left half config
+  totem_right.conf      ← right half config
   west.yml              ← ZMK west manifest
 
 boards/shields/totem/   ← TOTEM keyboard shield definition
@@ -36,11 +37,11 @@ Makefile                ← workflow helper (requires gh CLI)
 
 ## Artifacts
 
-| Artifact | Shield | Role |
-|---|---|---|
-| `totem_left` | `totem_left` | Left half — USB central, ZMK Studio enabled |
-| `totem_right` | `totem_right` | Right half — BLE peripheral |
-| `settings_reset` | `settings_reset` | Clears all BLE bond data |
+| Artifact | Role |
+|----------|------|
+| `totem_left` | Left half — USB central, ZMK Studio enabled |
+| `totem_right` | Right half — BLE peripheral |
+| `settings_reset` | Clears all BLE bond data |
 
 ---
 
@@ -79,6 +80,7 @@ make flash-left
 make flash-right
 ```
 
+> [!TIP]
 > The `BOOT_LEFT` and `BOOT_RIGHT` variables default to `/Volumes/XIAO-SENSE`. Override if your drive mounts under a different name:
 > ```sh
 > make flash-left BOOT_LEFT=/Volumes/XIAO
@@ -99,12 +101,12 @@ Flash one half at a time with the other disconnected (or powered off).
 1. Flash `settings_reset` to both halves to clear any stale bond data.
 2. Flash `totem_left` to the left half.
 3. Flash `totem_right` to the right half.
-4. Power on both halves. The right half (peripheral) advertises to the left; they pair automatically.
-5. The left half then advertises to your computer. Open Bluetooth settings and pair **TOTEM**.
+4. Power on both halves. The right half (peripheral) advertises to the left and they pair automatically.
+5. The left half advertises to your computer. Open Bluetooth settings and pair **TOTEM**.
 
 ### Subsequent updates
 
-Just reflash both halves with updated firmware — bond data is preserved in EEPROM.
+Reflash both halves with updated firmware — bond data is preserved in EEPROM.
 
 ---
 
@@ -115,10 +117,11 @@ Just reflash both halves with updated firmware — bond data is preserved in EEP
 - Connect the **left half** to your computer via USB.
 - Open [zmk.studio](https://zmk.studio/) in a Chromium-based browser.
 - **TOTEM** appears automatically.
-- Changes are written to the keyboard's flash instantly.
+- Changes write to the keyboard's flash instantly.
 
 Studio locking is disabled — no unlock sequence required. Studio changes persist across power cycles but are overwritten on the next firmware flash.
 
+> [!NOTE]
 > ZMK Studio connects to the **left half only**. The right half doesn't expose the Studio interface.
 
 ---
@@ -128,7 +131,7 @@ Studio locking is disabled — no unlock sequence required. Studio changes persi
 Six layers. Source: [`config/totem.keymap`](config/totem.keymap).
 
 | # | Layer | Hand | Activation |
-|---|---|---|---|
+|---|-------|------|------------|
 | 0 | **BASE** | Both | Default |
 | 1 | **DEV** | Right | Hold `DEV/SPC` (right thumb inner) |
 | 2 | **SYS** | Right | Hold `SYS/TAB` (right thumb middle) |
@@ -138,15 +141,15 @@ Six layers. Source: [`config/totem.keymap`](config/totem.keymap).
 
 **BASE** — QWERTY with home-row mods (`GUI/S` `CTRL/D` `SHIFT/F` left; `SHIFT/J` `CTRL/K` `GUI/L` right). Left outer pinky: `HYPER` (Ctrl+Shift+Alt+GUI). Right outer pinky: `'`. All three thumbs per side are layer-tap.
 
-**DEV** — Developer symbols on the right hand: `-{}` `` ` `` `=` `_[]'$&|*`. Left hand: modifiers. Right thumbs: `@()`. Right outer pinky: `Shift+Tab`.
+**DEV** — Developer symbols on the right: `-{}` `` ` `` `=_[]'$&|*`. Left: modifiers. Right thumbs: `@()`. Right outer pinky: `Shift+Tab`.
 
-**SYS** — Navigation and media on the right: arrows, volume, prev/next/play/mute, screenshots, refresh, undo/cut/copy/paste. Left outer pinky: clear all BT bonds. Right outer pinky: lock screen.
+**SYS** — Navigation and media on the right: arrows, volume, prev/next/play/mute, screenshots, reload, undo/cut/copy/paste. Left outer pinky: clear all BT bonds. Right outer pinky: lock screen.
 
-**NUM** — Numpad on the left: `-789` / `=456` / `123`, `.0` on thumbs. Right hand: modifiers.
+**NUM** — Numpad on the left: `-789` / `=456` / `123`, `.0` on thumbs. Right: modifiers.
 
-**FUN** — Function keys on the left: `F12 F7–F9` / `F11 F4–F6` / `F10 F1–F3`. `SPC`/`TAB` on thumbs. Right hand: modifiers.
+**FUN** — Function keys on the left: `F12 F7–F9` / `F11 F4–F6` / `F10 F1–F3`. `SPC`/`TAB` on thumbs. Right: modifiers.
 
-**BOOT** — `&sys_reset` (soft reset) on top-row outer keys, `&bootloader` on bottom-row outer keys. Activate via ZMK Studio or a keymap combo.
+**BOOT** — `&sys_reset` on top-row outer keys, `&bootloader` on bottom-row outer keys. Activate via ZMK Studio or a keymap combo.
 
 ---
 
@@ -155,10 +158,10 @@ Six layers. Source: [`config/totem.keymap`](config/totem.keymap).
 ZMK supports up to 5 Bluetooth profiles for pairing with multiple hosts.
 
 | Binding | Action |
-|---|---|
+|---------|--------|
 | `&bt BT_SEL 0/1/2` | Switch to profile 0, 1, or 2 |
 | `&bt BT_CLR` | Clear bond on active profile |
-| `&bt BT_CLR_ALL` | Clear all bonds (on SYS layer, left outer pinky) |
+| `&bt BT_CLR_ALL` | Clear all bonds (SYS layer, left outer pinky) |
 
 After switching to an unpaired profile, the left half begins advertising. Pair **TOTEM** on the new host via Bluetooth settings.
 
@@ -167,22 +170,22 @@ After switching to an unpaired profile, the left half begins advertising. Pair *
 ## FAQ
 
 **Double-tap reset isn't working.**
-The firmware must be flashed at least once for double-tap detection to work (it's implemented in ZMK, not the bootloader). On a fresh XIAO with no firmware, hold the boot button while plugging in USB to enter bootloader manually for the first flash.
+The firmware must be flashed at least once for double-tap detection to work. On a fresh XIAO with no firmware, hold the boot button while plugging in USB for the first flash.
 
 **The halves aren't communicating after reflashing.**
 The right half may have a stale BLE bond. Flash `settings_reset` to both halves, then reflash normal firmware and re-pair.
 
 **ZMK Studio shows "Keyboard Locked".**
-This shouldn't happen — Studio locking is disabled in this config (`CONFIG_ZMK_STUDIO_LOCKING=n`). If it does, reflash `totem_left`.
+This shouldn't happen — Studio locking is disabled (`CONFIG_ZMK_STUDIO_LOCKING=n`). If it does, reflash `totem_left`.
 
 **How do I switch between this setup and the dongle setup?**
-They're completely separate repos that produce different firmware. Flash from whichever repo matches your current hardware setup. The bond data is per-device — you may want to run `settings_reset` when switching modes.
+They're completely separate repos that produce different firmware. Flash from whichever repo matches your hardware. Run `settings_reset` on both halves when switching modes.
 
 **GitHub Actions is failing.**
 Check the Actions tab in the repo. Common causes: a keymap syntax error in `totem.keymap`, or a ZMK API change on `main`. Check the [ZMK changelog](https://zmk.dev/docs/changelog) for breaking changes.
 
-**Where do I find the built firmware if I don't use `make download`?**
-Go to the **Actions** tab in your GitHub repo → select the latest successful run → scroll to **Artifacts** at the bottom of the run summary.
+**Where do I find built firmware without `make download`?**
+Go to the **Actions** tab → select the latest successful run → scroll to **Artifacts** at the bottom.
 
 **Do I need to redo first-time setup after every reflash?**
-No. Bond data is stored in EEPROM and survives firmware updates. Only reflash `settings_reset` if the halves stop pairing with each other or if you're switching from the dongle setup.
+No. Bond data survives firmware updates. Only reflash `settings_reset` if the halves stop pairing with each other or if you're switching from the dongle setup.
