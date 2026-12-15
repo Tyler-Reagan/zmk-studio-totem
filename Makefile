@@ -39,15 +39,16 @@ download:
 	@mkdir -p $(OUT_DIR)
 	$(eval RUN_ID := $(shell gh run list --workflow=$(WORKFLOW) --status=success --limit=1 --json databaseId -q '.[0].databaseId'))
 	@test -n "$(RUN_ID)" || (echo "Error: no successful run found" && exit 1)
-	gh run download $(RUN_ID) --dir $(OUT_DIR)
+	@rm -f $(OUT_DIR)/*.uf2
+	gh run download $(RUN_ID) --name firmware --dir $(OUT_DIR)
 	@echo "✓ Artifacts downloaded to $(OUT_DIR)/"
 
 flash-left:
 	@test -d "$(BOOT_LEFT)" || (echo "Error: $(BOOT_LEFT) not mounted. Double-tap reset on left half first." && exit 1)
-	cp $(OUT_DIR)/totem_left/zmk.uf2 "$(BOOT_LEFT)/zmk.uf2"
+	cp $(OUT_DIR)/totem_left.uf2 "$(BOOT_LEFT)/zmk.uf2"
 	@echo "✓ Left half flashed"
 
 flash-right:
 	@test -d "$(BOOT_RIGHT)" || (echo "Error: $(BOOT_RIGHT) not mounted. Double-tap reset on right half first." && exit 1)
-	cp $(OUT_DIR)/totem_right/zmk.uf2 "$(BOOT_RIGHT)/zmk.uf2"
+	cp $(OUT_DIR)/totem_right.uf2 "$(BOOT_RIGHT)/zmk.uf2"
 	@echo "✓ Right half flashed"

@@ -72,8 +72,8 @@ make status
 
 # 4. Download artifacts once the build succeeds
 make download
-# → firmware/totem_left/zmk.uf2
-# → firmware/totem_right/zmk.uf2
+# → firmware/totem_left.uf2
+# → firmware/totem_right.uf2
 
 # 5. Flash each half (double-tap reset first to enter bootloader)
 make flash-left
@@ -92,7 +92,7 @@ make flash-right
 
 ### Enter bootloader mode
 
-**Double-tap the reset button** on the XIAO — the drive mounts as `XIAO-SENSE` (or `XIAO`) automatically. Or hold the boot button while plugging in USB.
+**Double-tap the reset button** on the XIAO — the drive mounts as `XIAO-SENSE` (or `XIAO`) automatically.
 
 Flash one half at a time with the other disconnected (or powered off).
 
@@ -106,7 +106,7 @@ Flash one half at a time with the other disconnected (or powered off).
 
 ### Subsequent updates
 
-Reflash both halves with updated firmware — bond data is preserved in EEPROM.
+Reflash both halves with updated firmware — bond data is preserved in flash.
 
 ---
 
@@ -119,7 +119,7 @@ Reflash both halves with updated firmware — bond data is preserved in EEPROM.
 - **TOTEM** appears automatically.
 - Changes write to the keyboard's flash instantly.
 
-Studio locking is disabled — no unlock sequence required. Studio changes persist across power cycles but are overwritten on the next firmware flash.
+Studio locking is disabled — no unlock sequence required. Studio changes persist across power cycles and firmware flashes, and they override `config/totem.keymap`. To apply edits to the file again, choose **Restore Stock Settings** in ZMK Studio.
 
 > [!NOTE]
 > ZMK Studio connects to the **left half only**. The right half doesn't expose the Studio interface.
@@ -133,23 +133,23 @@ Six layers. Source: [`config/totem.keymap`](config/totem.keymap).
 | # | Layer | Hand | Activation |
 |---|-------|------|------------|
 | 0 | **BASE** | Both | Default |
-| 1 | **DEV** | Right | Hold `DEV/SPC` (right thumb inner) |
-| 2 | **SYS** | Right | Hold `SYS/TAB` (right thumb middle) |
-| 3 | **NUM** | Left | Hold `NUM/ENT` (left thumb middle) |
-| 4 | **FUN** | Left | Hold `FUN/DEL` (left thumb inner) |
-| 5 | **BOOT** | Both | Assign via ZMK Studio or combo |
+| 1 | **DEV** | Right | Hold `DEV/SPC` (left thumb inner) |
+| 2 | **SYS** | Right | Hold `SYS/TAB` (left thumb middle) |
+| 3 | **NUM** | Left | Hold `NUM/ENT` (right thumb middle) |
+| 4 | **FUN** | Left | Hold `FUN/DEL` (right thumb outer) |
+| 5 | **BOOT** | Both | Hold `SYS/TAB`, then hold `N` |
 
-**BASE** — QWERTY with home-row mods (`GUI/S` `CTRL/D` `SHIFT/F` left; `SHIFT/J` `CTRL/K` `GUI/L` right). Left outer pinky: `HYPER` (Ctrl+Shift+Alt+GUI). Right outer pinky: `'`. All three thumbs per side are layer-tap.
+**BASE** — QWERTY with home-row mods (`GUI/S` `CTRL/D` `SHIFT/F` left; `SHIFT/J` `CTRL/K` `GUI/L` right). Left outer pinky: `HYPER` (Ctrl+Shift+Alt+GUI). Right outer pinky: `'`. Thumbs: `ESC`, `SYS/TAB`, `DEV/SPC` on the left; `BSPC`, `NUM/ENT`, `FUN/DEL` on the right.
 
-**DEV** — Developer symbols on the right: `-{}` `` ` `` `=_[]'$&|*`. Left: modifiers. Right thumbs: `@()`. Right outer pinky: `Shift+Tab`.
+**DEV** — Developer symbols on the right: `-{}` `` ` `` `=_[]'$&\*`. Left: modifiers. Right thumbs: `@()`. Right outer pinky: `Shift+Tab`.
 
-**SYS** — Navigation and media on the right: arrows, volume, prev/next/play/mute, screenshots, reload, undo/cut/copy/paste. Left outer pinky: clear all BT bonds. Right outer pinky: lock screen.
+**SYS** — Navigation and media on the right: arrows, volume, prev/next/play/mute, screenshots, reload, undo/cut/copy/paste (macOS shortcuts). Left outer pinky: clear all BT bonds. Right outer pinky: lock screen.
 
 **NUM** — Numpad on the left: `-789` / `=456` / `123`, `.0` on thumbs. Right: modifiers.
 
 **FUN** — Function keys on the left: `F12 F7–F9` / `F11 F4–F6` / `F10 F1–F3`. `SPC`/`TAB` on thumbs. Right: modifiers.
 
-**BOOT** — `&sys_reset` on top-row outer keys, `&bootloader` on bottom-row outer keys. Activate via ZMK Studio or a keymap combo.
+**BOOT** — `&sys_reset` on top-row outer keys, `&bootloader` on bottom-row outer keys. Hold `SYS/TAB`, then hold `N`. Each key acts on the half it is on.
 
 ---
 
@@ -170,7 +170,7 @@ After switching to an unpaired profile, the left half begins advertising. Pair *
 ## FAQ
 
 **Double-tap reset isn't working.**
-The firmware must be flashed at least once for double-tap detection to work. On a fresh XIAO with no firmware, hold the boot button while plugging in USB for the first flash.
+The XIAO nRF52840 has no separate boot button. Press reset twice in quick succession, try a different speed if the drive doesn't appear, and check that the USB cable carries data.
 
 **The halves aren't communicating after reflashing.**
 The right half may have a stale BLE bond. Flash `settings_reset` to both halves, then reflash normal firmware and re-pair.
