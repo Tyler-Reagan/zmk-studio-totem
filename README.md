@@ -14,8 +14,7 @@ Personal ZMK firmware for the [TOTEM](https://github.com/GEIGEIGEIST/TOTEM) — 
 ```
 config/
   totem.keymap          ← keymap (edit this)
-  totem_left.conf       ← left half config
-  totem_right.conf      ← right half config
+  totem.conf            ← shared config for both halves
   west.yml              ← ZMK west manifest
 
 boards/shields/totem/   ← TOTEM keyboard shield definition
