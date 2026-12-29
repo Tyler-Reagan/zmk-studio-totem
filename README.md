@@ -56,6 +56,7 @@ make status        List recent build runs (latest 5)
 make download      Download firmware artifacts → firmware/
 make flash-left    Copy left UF2 to mounted XIAO bootloader drive
 make flash-right   Copy right UF2 to mounted XIAO bootloader drive
+make flash-reset   Flash settings_reset to whichever half is in bootloader
 ```
 
 ### Typical workflow
@@ -72,8 +73,9 @@ make status
 
 # 4. Download artifacts once the build succeeds
 make download
-# → firmware/totem_left.uf2
-# → firmware/totem_right.uf2
+# → firmware/totem_left/zmk.uf2
+# → firmware/totem_right/zmk.uf2
+# → firmware/settings_reset/zmk.uf2
 
 # 5. Flash each half (double-tap reset first to enter bootloader)
 make flash-left
@@ -98,7 +100,7 @@ Flash one half at a time with the other disconnected (or powered off).
 
 ### First-time setup
 
-1. Flash `settings_reset` to both halves to clear any stale bond data.
+1. Flash `settings_reset` to both halves to clear any stale bond data (`make flash-reset` with one half in bootloader at a time).
 2. Flash `totem_left` to the left half.
 3. Flash `totem_right` to the right half.
 4. Power on both halves. The right half (peripheral) advertises to the left and they pair automatically.
