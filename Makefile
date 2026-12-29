@@ -5,8 +5,10 @@ OUT_DIR  := firmware
 # Override if your system mounts it differently.
 BOOT_LEFT  ?= /Volumes/XIAO-SENSE
 BOOT_RIGHT ?= /Volumes/XIAO-SENSE
+# settings_reset: one device at a time in bootloader - both halves mount the same name
+BOOT_RESET ?= /Volumes/XIAO-SENSE
 
-.PHONY: help build status download flash-left flash-right
+.PHONY: help build status download flash-reset flash-left flash-right
 
 help:
 	@echo "TOTEM ZMK — no-dongle workflow"
@@ -16,6 +18,7 @@ help:
 	@echo "  make download     Download latest firmware artifacts → $(OUT_DIR)/"
 	@echo "  make flash-left   Copy left UF2 to mounted bootloader drive"
 	@echo "  make flash-right  Copy right UF2 to mounted bootloader drive"
+	@echo "  make flash-reset  Flash settings_reset to whichever half is in bootloader"
 	@echo ""
 	@echo "Keymap:  config/totem.keymap"
 	@echo ""
@@ -27,6 +30,10 @@ help:
 	@echo "     make flash-left && make flash-right"
 	@echo ""
 	@echo "Artifacts: totem_left (USB central + ZMK Studio), totem_right"
+	@echo ""
+	@echo "First-time setup: flash settings_reset to both halves before"
+	@echo "flashing normal firmware to clear any stale BLE bonds."
+	@echo "  cp $(OUT_DIR)/settings_reset/zmk.uf2 /Volumes/XIAO-SENSE/zmk.uf2"
 
 build:
 	gh workflow run $(WORKFLOW)
@@ -39,16 +46,20 @@ download:
 	@mkdir -p $(OUT_DIR)
 	$(eval RUN_ID := $(shell gh run list --workflow=$(WORKFLOW) --status=success --limit=1 --json databaseId -q '.[0].databaseId'))
 	@test -n "$(RUN_ID)" || (echo "Error: no successful run found" && exit 1)
-	@rm -f $(OUT_DIR)/*.uf2
-	gh run download $(RUN_ID) --name firmware --dir $(OUT_DIR)
+	gh run download $(RUN_ID) --dir $(OUT_DIR)
 	@echo "✓ Artifacts downloaded to $(OUT_DIR)/"
 
 flash-left:
 	@test -d "$(BOOT_LEFT)" || (echo "Error: $(BOOT_LEFT) not mounted. Double-tap reset on left half first." && exit 1)
-	cp $(OUT_DIR)/totem_left.uf2 "$(BOOT_LEFT)/zmk.uf2"
+	cp $(OUT_DIR)/totem_left/zmk.uf2 "$(BOOT_LEFT)/zmk.uf2"
 	@echo "✓ Left half flashed"
 
 flash-right:
 	@test -d "$(BOOT_RIGHT)" || (echo "Error: $(BOOT_RIGHT) not mounted. Double-tap reset on right half first." && exit 1)
-	cp $(OUT_DIR)/totem_right.uf2 "$(BOOT_RIGHT)/zmk.uf2"
+	cp $(OUT_DIR)/totem_right/zmk.uf2 "$(BOOT_RIGHT)/zmk.uf2"
 	@echo "✓ Right half flashed"
+
+flash-reset:
+	@test -d "$(BOOT_RESET)" || (echo "Error: $(BOOT_RESET) not mounted. Double-tap reset on the device first." && exit 1)
+	cp $(OUT_DIR)/settings_reset/zmk.uf2 "$(BOOT_RESET)/zmk.uf2"
+	@echo "✓ settings_reset flashed — double-tap reset again, then flash real firmware"
